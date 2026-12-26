@@ -1,0 +1,89 @@
+{
+  "nexcrawl": {
+    "name": "NexCrawl (Obscura)", "for": "Read web pages, links and screenshots", "instead_of": "Hosted scraping tools",
+    "repo": "https://github.com/md46-rgb/NexCrawl", "license": "Apache-2.0",
+    "platforms": ["windows", "macos", "linux"], "size": "about 70 MB", "cost": "Free, no account",
+    "install": {"kind": "script", "sh": "https://raw.githubusercontent.com/md46-rgb/NexCrawl/main/setup.sh", "ps1": "https://raw.githubusercontent.com/md46-rgb/NexCrawl/main/setup.ps1"},
+    "ai": "full", "ai_note": "Your AI can read pages, list links and take screenshots."
+  },
+  "voicebox": {
+    "name": "Voicebox", "for": "Turn text into speech in your own voices", "instead_of": "ElevenLabs",
+    "repo": "https://github.com/jamiepine/voicebox", "license": "MIT",
+    "platforms": ["windows", "macos", "linux"], "size": "several GB with voice models", "cost": "Free, runs on your computer",
+    "install": {"kind": "page", "url": "https://github.com/jamiepine/voicebox/releases/latest"},
+    "service": "http://127.0.0.1:17493",
+    "ai": "full", "ai_note": "While Voicebox is open, your AI can list voices and speak text."
+  },
+  "open-notebook": {
+    "name": "Open Notebook", "for": "Keep sources and ask questions about them", "instead_of": "NotebookLM",
+    "repo": "https://github.com/lfnovo/open-notebook", "license": "MIT",
+    "platforms": ["windows", "macos", "linux"], "size": "several GB of Docker images", "cost": "Free app. Answers need an AI provider key (may cost money) or a local model",
+    "install": {"kind": "compose", "url": "https://raw.githubusercontent.com/lfnovo/open-notebook/main/docker-compose.yml"},
+    "service": "http://127.0.0.1:5055", "open": "http://127.0.0.1:8502",
+    "ai": "full", "ai_note": "While it runs, your AI can add sources, search them and ask questions."
+  },
+  "opencode": {
+    "name": "OpenCode", "for": "AI coding agent for the terminal", "instead_of": "Claude Code",
+    "repo": "https://github.com/anomalyco/opencode", "license": "MIT",
+    "platforms": ["windows", "macos", "linux"], "size": "varies", "cost": "Free app. The AI model you choose may cost money",
+    "install": {"kind": "npm", "package": "@opencode/cli"}, "command": "opencode",
+    "ai": "manual", "ai_note": "It is an AI agent itself. Open it and give it the task."
+  },
+  "openhands": {
+    "name": "OpenHands", "for": "AI software developer with a web page", "instead_of": "Devin",
+    "repo": "https://github.com/OpenHands/OpenHands", "license": "MIT",
+    "platforms": ["windows", "macos", "linux"], "size": "varies", "cost": "Free app. The AI model you choose may cost money",
+    "install": {"kind": "npm", "package": "@openhands/agent-canvas", "node": 24, "also": "uv"}, "command": "agent-canvas",
+    "warning": "Its agent gets full access to your files unless you run it in Docker.",
+    "ai": "manual", "ai_note": "It is an AI agent itself. Open it and give it the task."
+  },
+  "opendesign": {
+    "name": "OpenDesign", "for": "Make websites, slides and prototypes with AI", "instead_of": "Claude Design",
+    "repo": "https://github.com/nexu-io/open-design", "license": "Apache-2.0",
+    "platforms": ["windows", "macos"], "size": "varies", "cost": "Free app. The AI model you choose may cost money",
+    "install": {"kind": "page", "url": "https://github.com/nexu-io/open-design/releases/latest"},
+    "ai": "own", "ai_note": "It has its own MCP server. In the app, open Settings, MCP server and copy the entry into your AI."
+  },
+  "opencut": {
+    "name": "OpenCut", "for": "Edit videos in the browser", "instead_of": "CapCut",
+    "repo": "https://github.com/OpenCut-app/OpenCut", "license": "MIT",
+    "platforms": ["windows", "macos", "linux"], "size": "nothing to install", "cost": "Free",
+    "install": {"kind": "web", "url": "https://opencut.app"},
+    "ai": "manual", "ai_note": "You edit by hand for now. The project says an MCP server for AI is planned."
+  },
+  "meetily": {
+    "name": "Meetily", "for": "Record, transcribe and summarize meetings", "instead_of": "Paid meeting note apps",
+    "repo": "https://github.com/Zackriya-Solutions/meetily", "license": "MIT",
+    "platforms": ["windows", "macos", "linux"], "size": "varies", "cost": "Free edition",
+    "install": {"kind": "page", "url": "https://github.com/Zackriya-Solutions/meetily/releases/latest"},
+    "ai": "manual", "ai_note": "You use it by hand. Its API and MCP are in the paid PRO version."
+  },
+  "openseo": {
+    "name": "OpenSEO", "for": "Keyword research and site checks", "instead_of": "Semrush",
+    "repo": "https://github.com/every-app/open-seo", "license": "MIT",
+    "platforms": ["windows", "macos", "linux"], "size": "varies", "cost": "Free app. Needs a paid DataForSEO key, and hosting may cost money",
+    "install": {"kind": "guide", "url": "https://github.com/every-app/open-seo#self-hosting"},
+    "ai": "own", "ai_note": "It has its own MCP server: https://openseo.so/docs/mcp"
+  },
+  "openwhispr": {
+    "name": "OpenWhispr", "for": "Type with your voice in any app", "instead_of": "Wispr Flow",
+    "repo": "https://github.com/OpenWhispr/openwhispr", "license": "MIT",
+    "platforms": ["windows", "macos", "linux"], "size": "varies", "cost": "Free version",
+    "install": {"kind": "page", "url": "https://github.com/OpenWhispr/openwhispr/releases/latest"},
+    "ai": "manual", "ai_note": "You use it by hand. Its API and MCP are in the paid version."
+  },
+  "openbot": {
+    "name": "OpenBot", "for": "AI coworkers with their own browser and tools", "instead_of": "Grok Bot",
+    "repo": "https://github.com/CopilotKit/OpenBot", "license": "MIT",
+    "platforms": ["windows", "macos"], "size": "varies, uses Docker", "cost": "Free app. The AI model you choose may cost money",
+    "install": {"kind": "page", "url": "https://github.com/CopilotKit/OpenBot/releases/latest"},
+    "ai": "manual", "ai_note": "It is an AI agent itself. Open it and give it the task."
+  },
+  "opentag": {
+    "name": "OpenTag", "for": "AI helper inside Slack and Microsoft Teams", "instead_of": "Viktor",
+    "repo": "https://github.com/CopilotKit/OpenTag", "license": "MIT",
+    "platforms": ["macos", "linux"], "size": "varies", "cost": "Free code. Needs a Slack or Teams workspace and an AI key",
+    "install": {"kind": "guide", "url": "https://github.com/CopilotKit/OpenTag#quick-start"},
+    "ai": "manual", "ai_note": "It is an AI agent itself. You talk to it in Slack or Teams."
+  }
+}

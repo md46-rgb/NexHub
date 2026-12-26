@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="NexHub: free open-source apps in one place, for you and your AI">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1222"/><stop offset="1" stop-color="#12304a"/></linearGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+  </defs>
+  <style>
+    .s{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+    .m{font-family:ui-monospace,Consolas,Menlo,"DejaVu Sans Mono",monospace;font-size:19px}
+    .c{animation:b 1.2s steps(1) infinite}
+    @keyframes b{50%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){.c{animation:none}}
+  </style>
+  <rect width="1200" height="360" rx="20" fill="url(#bg)"/>
+  <g stroke="#f472b6" stroke-opacity=".16" stroke-width="1.5" fill="none">
+    <path d="M0 330 60 290 260 320 420 280 560 360M60 290 30 110 0 90M30 110 230 40 210 0M260 320 250 360"/>
+  </g>
+  <g fill="#a78bfa" fill-opacity=".45"><circle cx="60" cy="290" r="4"/><circle cx="30" cy="110" r="4"/><circle cx="230" cy="40" r="4"/><circle cx="260" cy="320" r="4"/><circle cx="420" cy="280" r="4"/></g>
+  <text x="64" y="160" class="s" font-size="84" font-weight="800" fill="#f8fafc">Nex<tspan fill="url(#ac)">Hub</tspan></text>
+  <text x="68" y="212" class="s" font-size="25" fill="#cbd5e1">Free open-source apps in one place,</text>
+  <text x="68" y="246" class="s" font-size="25" fill="#cbd5e1">for you and your AI</text>
+  <g transform="translate(600 64)">
+    <rect width="536" height="232" rx="14" fill="#050a14" stroke="#334155"/>
+    <circle cx="26" cy="24" r="6" fill="#64748b"/><circle cx="48" cy="24" r="6" fill="#64748b"/><circle cx="70" cy="24" r="6" fill="#64748b"/>
+    <text x="24" y="74" class="m" xml:space="preserve" fill="#e2e8f0">$ nexhub setup</text>
+    <text x="24" y="106" class="m" xml:space="preserve" fill="#94a3b8"> 1. NexCrawl    read web pages</text>
+    <text x="24" y="138" class="m" xml:space="preserve" fill="#94a3b8"> 2. Voicebox    text to speech</text>
+    <text x="24" y="170" class="m" xml:space="preserve" fill="#94a3b8"> 3. Notebook    ask your sources</text>
+    <text x="24" y="202" class="m" xml:space="preserve" fill="#f472b6">Which ones do you want? 1 3</text>
+  </g>
+</svg>
