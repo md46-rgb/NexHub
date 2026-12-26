@@ -27,7 +27,7 @@ class FakeApps(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         pages = {"/health": {"status": "healthy"}, "/profiles": [{"id": "1", "name": "Rina", "language": "en"}],
-                 "/api/notebooks": [{"id": "notebook:1", "name": "বই", "source_count": 2}],
+                 "/api/notebooks": [{"id": "notebook:1", "name": "Café", "source_count": 2}],
                  "/api/models/defaults": {"default_chat_model": "model:1"}}
         self.reply(pages[self.path]) if self.path in pages else self.reply({"detail": "no"}, 404)
 
@@ -123,8 +123,8 @@ class HubTest(unittest.TestCase):
         self.assertIn("nexhub allow voicebox", text)
         self.assertEqual(SEEN, [])
         self.allow("voicebox")
-        self.assertFalse(client.tool("voice_speak", text="হ্যালো", voice="Rina")[1])
-        self.assertEqual(SEEN, [("/speak", {"text": "হ্যালো", "profile": "Rina"})])
+        self.assertFalse(client.tool("voice_speak", text="Olá", voice="Rina")[1])
+        self.assertEqual(SEEN, [("/speak", {"text": "Olá", "profile": "Rina"})])
         self.run_hub("block", "voicebox")
         self.assertTrue(client.tool("voice_speak", text="hi")[1])
         client.close()
@@ -141,7 +141,7 @@ class HubTest(unittest.TestCase):
     def test_notes(self):
         self.allow("open-notebook")
         client = Session(self.env)
-        self.assertIn("বই", client.tool("notes_notebooks")[0])
+        self.assertIn("Café", client.tool("notes_notebooks")[0])
         self.assertIn("source:1", client.tool("notes_add", notebook_id="notebook:1", url="https://example.com")[0])
         self.assertIn("hit", client.tool("notes_search", query="x")[0])
         self.assertEqual(client.tool("notes_ask", question="x")[0], "42")

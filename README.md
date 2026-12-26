@@ -40,8 +40,7 @@
   <a href="#install">Install</a> ·
   <a href="#apps">Apps</a> ·
   <a href="#connect-your-ai">Connect your AI</a> ·
-  <a href="AI-SETUP.md">Set up with AI</a> ·
-  <a href="docs/README.bn.md">বাংলা গাইড</a>
+  <a href="AI-SETUP.md">Set up with AI</a>
 </p>
 
 NexHub finds, installs and opens free, open-source apps for you. Connect it to your AI, and the AI can explain the apps and use some of them for you. Nothing is downloaded until you say yes.
