@@ -33,7 +33,8 @@ jobs:
           nexhub install nexcrawl --yes
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $text = nexhub read https://example.com
-          if ("$text" -notmatch 'Example Domain') { throw "Unexpected page: $text" }
+          if ("$text" -notmatch 'documentation examples') { throw "Unexpected page: $text" }
+          obscura fetch https://example.com --quiet --eval 'document.title'
           nexhub shot https://example.com
           exit $LASTEXITCODE
       - name: Install like a new user (macOS and Linux)
@@ -43,5 +44,6 @@ jobs:
           curl -fsSL http://127.0.0.1:8790/setup.sh | NEXHUB_URL=http://127.0.0.1:8790 sh
           export PATH="$HOME/.local/bin:$PATH"
           nexhub install nexcrawl --yes
-          nexhub read https://example.com | grep "Example Domain"
+          obscura fetch https://example.com --quiet --eval "document.title"
+          nexhub read https://example.com | grep "documentation examples"
           nexhub shot https://example.com

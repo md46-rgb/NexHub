@@ -217,7 +217,7 @@ def install_now(app_id):
 
 
 def install_command(app_id, yes=False):
-    print(plan(app_id))
+    print(plan(app_id), flush=True)
     if not yes and not ask("Go ahead with %s?" % APPS[app_id]["name"]):
         print("Skipped.")
         return
