@@ -2,10 +2,38 @@
   <img src="assets/banner.svg" alt="NexHub: free open-source apps in one place, for you and your AI" width="100%">
 </p>
 
+<h1 align="center">NexHub</h1>
+
 <p align="center">
-  <img src="https://img.shields.io/badge/license-MIT-a78bfa?style=for-the-badge" alt="License: MIT">
-  <img src="https://img.shields.io/badge/Windows_·_macOS_·_Linux-one_command-f472b6?style=for-the-badge" alt="Windows, macOS and Linux">
-  <img src="https://img.shields.io/badge/MCP-ready-38bdf8?style=for-the-badge" alt="MCP ready">
+  <b>Free, open-source apps in one place, for you and your AI.</b>
+</p>
+
+<h3 align="center">⭐ Star this repo if you find it helpful!</h3>
+
+<p align="center">
+  <a href="https://github.com/md46-rgb/NexHub/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/md46-rgb/NexHub/test.yml?branch=main&style=for-the-badge&label=Tests" alt="Test status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea043?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Python-3.8+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.8 or newer">
+  <a href="https://github.com/md46-rgb/NexHub/issues"><img src="https://img.shields.io/badge/Contributions-Welcome-a855f7?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Contributions welcome"></a>
+</p>
+
+---
+
+<p align="center">
+  <a href="#install"><img src="https://img.shields.io/badge/One_command_install-0ea5e9?style=for-the-badge&logo=gnubash&logoColor=white" alt="One command install"></a>
+  <img src="https://img.shields.io/badge/Asks_before_every_download-f59e0b?style=for-the-badge" alt="Asks before every download">
+  <a href="#connect-your-ai"><img src="https://img.shields.io/badge/MCP_server-6366f1?style=for-the-badge&logo=modelcontextprotocol&logoColor=white" alt="MCP server"></a>
+  <img src="https://img.shields.io/badge/No_account-10b981?style=for-the-badge" alt="No account">
+</p>
+
+---
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows-0078D4?style=for-the-badge" alt="Windows">
+  <img src="https://img.shields.io/badge/macOS-111827?style=for-the-badge&logo=apple&logoColor=white" alt="macOS">
+  <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux">
+  <img src="https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Claude">
+  <img src="https://img.shields.io/badge/Cursor-111827?style=for-the-badge&logo=cursor&logoColor=white" alt="Cursor">
 </p>
 
 <p align="center">
@@ -16,29 +44,43 @@
   <a href="docs/README.bn.md">বাংলা গাইড</a>
 </p>
 
-NexHub is a small program that finds, installs and opens free, open-source apps for you. Connect it to your AI, and the AI can explain the apps and use some of them for you. Nothing is downloaded until you say yes.
+NexHub finds, installs and opens free, open-source apps for you. Connect it to your AI, and the AI can explain the apps and use some of them for you. Nothing is downloaded until you say yes.
+
+## See it work
+
+<p align="center">
+  <img src="assets/demo.svg" alt="Terminal: choosing an app in NexHub and reading a web page" width="100%">
+</p>
+
+## How it works
+
+<p align="center">
+  <img src="assets/how-it-works.svg" alt="Install the hub, choose apps, say yes, then use them by hand or with your AI" width="100%">
+</p>
 
 ## Install
 
 You need [Python](https://www.python.org/downloads/) 3.8 or newer.
 
-**Windows** (PowerShell):
+1. Install the hub.
 
-```powershell
-irm https://raw.githubusercontent.com/md46-rgb/NexHub/main/setup.ps1 | iex
-```
+   **Windows** (PowerShell):
 
-**macOS, Linux, WSL:**
+   ```powershell
+   irm https://raw.githubusercontent.com/md46-rgb/NexHub/main/setup.ps1 | iex
+   ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/md46-rgb/NexHub/main/setup.sh | sh
-```
+   **macOS, Linux, WSL:**
 
-Then choose your apps:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/md46-rgb/NexHub/main/setup.sh | sh
+   ```
 
-```bash
-nexhub setup
-```
+2. Choose your apps.
+
+   ```bash
+   nexhub setup
+   ```
 
 NexHub shows what will be downloaded, the size, the cost and the license, and asks before each one.
 
@@ -63,16 +105,24 @@ NexHub shows what will be downloaded, the size, the cost and the license, and as
 
 The apps are free, but some need an AI provider key or another paid service. `nexhub info APP` tells you before you install.
 
-## Use it by hand
+## Commands
 
-```bash
-nexhub list                          # all apps and their status
-nexhub install voicebox              # set up one app
-nexhub open open-notebook            # open an app
-nexhub read https://example.com      # read a web page
-nexhub shot https://example.com      # screenshot of a web page
-nexhub speak "Hello"                 # speak with Voicebox
-nexhub ask "What do my notes say?"   # ask Open Notebook
+```text
+nexhub setup                 choose apps to install
+nexhub list                  show all apps and their status
+nexhub info APP              size, cost and license of an app
+nexhub install APP           install an app, after asking
+nexhub open APP              open an app
+
+nexhub connect               show how to connect your AI
+nexhub allow APP             let your AI use an app
+nexhub block APP             stop your AI from using an app
+
+nexhub read URL              read a web page          (NexCrawl)
+nexhub shot URL              screenshot of a page     (NexCrawl)
+nexhub speak "Hello"         speak text aloud         (Voicebox)
+nexhub search "words"        search your sources      (Open Notebook)
+nexhub ask "question"        ask about your sources   (Open Notebook)
 ```
 
 ## Connect your AI
@@ -89,13 +139,26 @@ You stay in control:
 - When your AI wants to install something, you are asked first.
 - NexHub runs on your computer and has no account or tracking.
 
-## Good to know
+## Requirements
 
-- NexHub does not contain the apps. It gets each one from its own project, under that project's license. Names belong to their owners, and NexHub is not affiliated with them.
-- Open Notebook and OpenBot need Docker. OpenCode and OpenHands need Node.js.
-- Phones: the hub is for computers. On an iPhone or Android phone, use a cloud terminal such as GitHub Codespaces.
-- This is version 0.1. NexCrawl has been tested from install to use. Voicebox and Open Notebook are tested against a stand-in, not the real apps yet.
+| For | Needs |
+|---|---|
+| NexHub | Python 3.8 or newer on Windows, macOS or Linux |
+| Open Notebook, OpenBot | Docker |
+| OpenCode, OpenHands | Node.js |
+| iPhone, Android | A cloud terminal such as GitHub Codespaces. The hub is for computers |
+
+## Disclaimer
+
+> [!WARNING]
+> This is version 0.1. NexCrawl is tested from install to use on Windows, macOS and Linux. Voicebox and Open Notebook are tested against a stand-in, not the real apps yet.
+>
+> NexHub does not contain the apps. It gets each one from its own project, under that project's license. Names belong to their owners, and NexHub is not affiliated with them.
 
 ## License
 
 NexHub is released under the [MIT License](LICENSE). Made by [md46-rgb](https://github.com/md46-rgb).
+
+<p align="center">
+  <a href="https://github.com/md46-rgb"><img src="assets/footer.svg" alt="Made in Bangladesh by MD Mahfuj" width="100%"></a>
+</p>

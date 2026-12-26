@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 130" role="img" aria-label="Made in Bangladesh by MD Mahfuj">
+<defs><linearGradient id="e" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>
+<style>.s{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}</style>
+<rect width="1000" height="130" rx="16" fill="#0b1222"/>
+<path d="M0 96Q125 66 250 96T500 96T750 96T1000 96V114Q1000 130 984 130H16Q0 130 0 114Z" fill="url(#e)" opacity=".35"><animate attributeName="d" dur="6s" repeatCount="indefinite" values="M0 96Q125 66 250 96T500 96T750 96T1000 96V114Q1000 130 984 130H16Q0 130 0 114Z;M0 96Q125 122 250 96T500 96T750 96T1000 96V114Q1000 130 984 130H16Q0 130 0 114Z;M0 96Q125 66 250 96T500 96T750 96T1000 96V114Q1000 130 984 130H16Q0 130 0 114Z"/></path>
+<text x="500" y="48" class="s" text-anchor="middle" font-size="27" font-weight="800" fill="url(#e)">MD MAHFUJ</text>
+<text x="500" y="77" class="s" text-anchor="middle" font-size="16" fill="#cbd5e1">Made in Bangladesh</text>
+</svg>
