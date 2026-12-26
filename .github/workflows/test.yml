@@ -34,14 +34,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $text = nexhub read https://example.com
           if ("$text" -notmatch 'documentation examples') { throw "Unexpected page: $text" }
-          obscura fetch https://example.com --quiet --eval 'document.title'
+          & "$env:LOCALAPPDATA\NexCrawl\bin\obscura.exe" fetch https://example.com --quiet --eval 'document.title'
           nexhub shot https://example.com
           exit $LASTEXITCODE
       - name: Install like a new user (macOS and Linux)
         if: runner.os != 'Windows'
         run: |
-          python -m http.server 8790 & sleep 3
-          curl -fsSL http://127.0.0.1:8790/setup.sh | NEXHUB_URL=http://127.0.0.1:8790 sh
+          NEXHUB_URL="file://$PWD" sh < setup.sh
           export PATH="$HOME/.local/bin:$PATH"
           nexhub install nexcrawl --yes
           obscura fetch https://example.com --quiet --eval "document.title"
