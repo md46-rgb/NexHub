@@ -20,7 +20,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("NEXHUB_HOME") or Path.home() / ".nexhub")
 APPS = json.loads((HERE / "apps.json").read_text(encoding="utf-8"))
@@ -696,6 +696,19 @@ def one_check(name, action):
     return name, ok, "%s (%.1fs)" % (detail, time.time() - started)
 
 
+def show_checks(title, checks):
+    print("\n" + title)
+    for name, ok, detail in checks:
+        print("  %s %-24s %s" % ("PASS" if ok else "FAIL", name, detail))
+    return checks
+
+
+def first_idea(word):
+    """One call, and the first real idea out of it."""
+    ideas = [line.strip(' ",') for line in seo_keywords(word).splitlines() if line.strip(' ",[]')]
+    return "%d ideas, first: %s" % (len(ideas), ideas[0] if ideas else "none")
+
+
 def doctor_command(full=False):
     """A to Z: check this computer, every app, and the tools we wrote."""
     print("NexHub %s check, %s" % (VERSION, time.strftime("%Y-%m-%d %H:%M")))
@@ -712,36 +725,32 @@ def doctor_command(full=False):
                 ready.append(app_id)
         print("  %-12s %-21s %s" % (app_id, app["title"], state))
 
-    checks = []
-    print("\nOUR OWN TOOLS")
+    ours = []
     if (HOME / "apps" / "nexseo" / "nexseo.py").exists():
-        checks.append(one_check("NexSEO keyword ideas", lambda: "%d ideas, first: %s"
-                                % (len(seo_keywords("coffee beans").splitlines()),
-                                   seo_keywords("coffee beans").splitlines()[0])))
-        checks.append(one_check("NexSEO trend", lambda: json.loads(seo_trend("coffee"))[0].get("direction", "no data")))
-        checks.append(one_check("NexSEO page check", lambda: "score %d of 100 on example.com"
-                                % json.loads(seo_check("https://example.com"))["score"]))
+        ours.append(one_check("NexSEO keyword ideas", lambda: first_idea("coffee beans")))
+        ours.append(one_check("NexSEO trend", lambda: json.loads(seo_trend("coffee"))[0].get("direction", "no data")))
+        ours.append(one_check("NexSEO page check", lambda: "score %d of 100 on example.com"
+                              % json.loads(seo_check("https://example.com"))["score"]))
     else:
-        checks.append(("NexSEO", False, "not installed. Run: nexhub install nexseo"))
+        ours.append(("NexSEO", False, "not installed. Run: nexhub install nexseo"))
     if (HOME / "apps" / "nexmate" / "nexmate.py").exists():
-        checks.append(one_check("NexMate", lambda: bundled_run("nexmate", "status").replace("\n", " | ")))
+        ours.append(one_check("NexMate", lambda: bundled_run("nexmate", "status").replace("\n", " | ")))
     else:
-        checks.append(("NexMate", False, "not installed. Run: nexhub install nexmate"))
+        ours.append(("NexMate", False, "not installed. Run: nexhub install nexmate"))
+    show_checks("OUR OWN TOOLS", ours)
 
-    print("\nLOCAL AI")
-    checks.append(one_check("Ollama", lambda: "found at " + (find_ollama() or raise_hub("Ollama is not installed."))))
-    checks.append(one_check("Local model", lambda: "%s is ready" % APPS["local-ai"]["install"]["model"]
-                            if local_model_ready() else raise_hub("the model is not pulled yet")))
+    ai = [one_check("Ollama", lambda: "found at " + (find_ollama() or raise_hub("Ollama is not installed.")))]
+    ai.append(one_check("Local model", lambda: "%s is ready" % APPS["local-ai"]["install"]["model"]
+                        if local_model_ready() else raise_hub("Ollama is installed but not answering. Open the Ollama app, then run: nexhub install local-ai")))
     if full and local_model_ready():
-        checks.append(one_check("Local AI answers", lambda: LocalChat().say("Reply with just the word OK.")[:60]))
+        ai.append(one_check("Local AI answers", lambda: LocalChat().say("Reply with just the word OK.")[:60]))
+    show_checks("LOCAL AI", ai)
 
-    print("\nCONNECTIONS")
-    checks.append(one_check("Internet", lambda: "%d bytes from github.com" % len(download("https://raw.githubusercontent.com/md46-rgb/NexHub/main/apps.json"))))
+    net = [one_check("Internet", lambda: "%d bytes from github.com" % len(download("https://raw.githubusercontent.com/md46-rgb/NexHub/main/apps.json")))]
     if "nexcrawl" in ready:
-        checks.append(one_check("NexCrawl reads a page", lambda: web_read("https://example.com", "text")[:40].replace("\n", " ")))
-
-    for name, ok, detail in checks:
-        print("  %s %-24s %s" % ("PASS" if ok else "FAIL", name, detail))
+        net.append(one_check("NexCrawl reads a page", lambda: web_read("https://example.com", "text")[:40].replace("\n", " ")))
+    show_checks("CONNECTIONS", net)
+    checks = ours + ai + net
 
     failed = [name for name, ok, _ in checks if not ok]
     print("\n%d of %d apps ready on this computer. %d checks passed, %d failed."

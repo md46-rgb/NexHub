@@ -215,6 +215,20 @@ class HubTest(unittest.TestCase):
         self.assertIn("nexhub install nexseo", text)
         client.close()
 
+    def test_doctor_prints_each_section(self):
+        done = self.run_hub("doctor")
+        text = done.stdout.decode()
+        for part in ("APPS", "OUR OWN TOOLS", "LOCAL AI", "CONNECTIONS"):
+            self.assertIn(part, text)
+        after = text.split("OUR OWN TOOLS", 1)[1].split("LOCAL AI", 1)[0]
+        self.assertIn("NexSEO", after)          # the tools are under their own heading
+        self.assertIn("Ollama", text.split("LOCAL AI", 1)[1])
+
+    def test_first_idea_reads_json(self):
+        import nexhub
+        nexhub.seo_keywords = lambda word, country="us": '[\n "coffee beans",\n "best coffee beans"\n]'
+        self.assertEqual(nexhub.first_idea("coffee beans"), "2 ideas, first: coffee beans")
+
     def test_doctor_reports_everything(self):
         done = self.run_hub("doctor")
         self.assertIn(b"APPS", done.stdout)

@@ -16,7 +16,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 AGENT = "Mozilla/5.0 (compatible; NexSEO/%s; +https://github.com/md46-rgb/NexHub)" % VERSION
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
 QUESTIONS = ["how", "what", "why", "best", "vs", "near me", "for beginners", "price", "free", "review"]
@@ -95,8 +95,8 @@ def trends(words, country="", months=12):
     if not words:
         raise SeoError("Give at least one word.")
     token_url = ("https://trends.google.com/trends/api/explore?hl=en-US&tz=0&req=" + urllib.parse.quote(json.dumps(
-        {"comparisonItem": [{"keyword": w, "geo": country, "time": "today %dm" % months} for w in words], "category": 0, "property": ""})))
-    raw = get(token_url, {"Cookie": "CONSENT=YES+"})
+        {"comparisonItem": [{"keyword": w, "geo": country, "time": "today %d-m" % months} for w in words], "category": 0, "property": ""})))
+    raw = get(token_url, {"Cookie": "CONSENT=YES+", "Accept-Language": "en-US,en;q=0.9"})
     try:
         widgets = json.loads(raw[raw.index("{"):])["widgets"]
         widget = [w for w in widgets if w.get("id") == "TIMESERIES"][0]
@@ -104,7 +104,7 @@ def trends(words, country="", months=12):
         raise SeoError("Google Trends did not answer as expected. Try again in a minute.")
     data_url = ("https://trends.google.com/trends/api/widgetdata/multiline?hl=en-US&tz=0&req="
                 + urllib.parse.quote(json.dumps(widget["request"])) + "&token=" + urllib.parse.quote(widget["token"]))
-    raw = get(data_url, {"Cookie": "CONSENT=YES+"})
+    raw = get(data_url, {"Cookie": "CONSENT=YES+", "Accept-Language": "en-US,en;q=0.9"})
     rows = json.loads(raw[raw.index("{"):])["default"]["timelineData"]
     out = []
     for number, word in enumerate(words):
