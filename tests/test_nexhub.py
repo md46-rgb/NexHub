@@ -224,6 +224,20 @@ class HubTest(unittest.TestCase):
         self.assertIn("NexSEO", after)          # the tools are under their own heading
         self.assertIn("Ollama", text.split("LOCAL AI", 1)[1])
 
+    def test_a_bundled_tool_refreshes_itself_after_an_update(self):
+        self.run_hub("install", "nexseo", typed="y\nn\n")
+        folder = Path(self.folder.name) / "apps" / "nexseo"
+        tool = folder / "nexseo.py"
+        tool.write_text("print('old one')", encoding="utf-8")     # pretend an older version is on disk
+        (folder / "installed-with.txt").write_text("0.0.1", encoding="utf-8")
+        self.allow("nexseo")
+        client = Session(self.env)
+        text, bad = client.tool("seo_check", url="http://127.0.0.1:%d/page.html" % self.server.server_port)
+        client.close()
+        self.assertFalse(bad, text)                                # it put the current one back and ran it
+        self.assertIn('"problems"', text)
+        self.assertNotIn("old one", tool.read_text(encoding="utf-8"))
+
     def test_first_idea_reads_json(self):
         import nexhub
         nexhub.seo_keywords = lambda word, country="us": '[\n "coffee beans",\n "best coffee beans"\n]'

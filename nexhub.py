@@ -20,7 +20,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("NEXHUB_HOME") or Path.home() / ".nexhub")
 APPS = json.loads((HERE / "apps.json").read_text(encoding="utf-8"))
@@ -87,7 +87,7 @@ def find_obscura():
     return found
 
 
-def install_bundled(app_id):
+def install_bundled(app_id, quiet=False):
     """Set up one of the small tools that come with NexHub itself."""
     install = APPS[app_id]["install"]
     source = HERE / "apps" / install["folder"] / install["file"]
@@ -99,6 +99,7 @@ def install_bundled(app_id):
         url = "https://raw.githubusercontent.com/md46-rgb/NexHub/main/apps/%s/%s" % (install["folder"], install["file"])
         text = download(url).decode("utf-8")
     (folder / install["file"]).write_text(text, encoding="utf-8")
+    (folder / "installed-with.txt").write_text(VERSION, encoding="utf-8")
     if install.get("pip"):
         try:
             run([sys.executable, "-m", "pip", "install", "--quiet", "--user", install["pip"]])
@@ -114,9 +115,25 @@ def install_bundled(app_id):
         launcher = BIN / name
         launcher.write_text('#!/bin/sh\nexec "%s" "%s" "$@"\n' % (sys.executable, target), encoding="utf-8")
         launcher.chmod(0o755)
-    print("Ready. Run: %s --help" % name)
-    if not shutil.which(name):
+    if not quiet:
+        print("Ready. Run: %s --help" % name)
+    if not quiet and not shutil.which(name):
         print('If "%s" is not found, add this folder to your PATH: %s' % (name, BIN))
+
+
+def bundled_refresh(app_id):
+    """Keep a bundled tool in step with NexHub, so an update is not forgotten."""
+    folder = HOME / "apps" / app_id
+    stamp = folder / "installed-with.txt"
+    try:
+        if stamp.read_text(encoding="utf-8").strip() == VERSION:
+            return
+    except OSError:
+        pass
+    try:
+        install_bundled(app_id, quiet=True)
+    except HubError as error:
+        print("Could not update %s (%s). The old one is still there." % (APPS[app_id]["name"], error))
 
 
 def bundled_run(app_id, *args):
@@ -125,6 +142,7 @@ def bundled_run(app_id, *args):
     path = HOME / "apps" / app_id / install["file"]
     if not path.exists():
         raise HubError("%s is not set up yet. Run: nexhub install %s" % (APPS[app_id]["name"], app_id))
+    bundled_refresh(app_id)
     done = subprocess.run([sys.executable, str(path), *args], stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=300)
     if done.returncode != 0:
@@ -734,7 +752,7 @@ def doctor_command(full=False):
     else:
         ours.append(("NexSEO", False, "not installed. Run: nexhub install nexseo"))
     if (HOME / "apps" / "nexmate" / "nexmate.py").exists():
-        ours.append(one_check("NexMate", lambda: bundled_run("nexmate", "status").replace("\n", " | ")))
+        ours.append(one_check("NexMate", lambda: " | ".join(line.strip() for line in bundled_run("nexmate", "status").splitlines() if line.strip())))
     else:
         ours.append(("NexMate", False, "not installed. Run: nexhub install nexmate"))
     show_checks("OUR OWN TOOLS", ours)
