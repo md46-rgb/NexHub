@@ -95,17 +95,22 @@ NexHub shows what will be downloaded, the size, the cost and the license, and as
 | **Design Maker** | [OpenDesign](https://github.com/nexu-io/open-design) | Make websites, slides and prototypes with AI | Claude Design | Its own MCP | Apache-2.0 |
 | **Video Editor** | [OpenCut](https://github.com/OpenCut-app/OpenCut) | Edit videos in the browser | CapCut | By hand | MIT |
 | **Meeting Notes** | [Meetily](https://github.com/Zackriya-Solutions/meetily) | Record, transcribe and summarize meetings | Paid meeting note apps | By hand | MIT |
-| **SEO Research** | [OpenSEO](https://github.com/every-app/open-seo) | Keyword research and site checks | Semrush | Its own MCP | MIT |
+| **SEO Research** | **NexSEO** (ours) | Keyword ideas, trends and page checks | Semrush | Yes | MIT |
+| **Slack Helper** | **NexMate** (ours) | An AI helper in Slack, answering from your computer | Viktor | It is an AI | MIT |
 | **Voice Typing** | [OpenWhispr](https://github.com/OpenWhispr/openwhispr) | Type with your voice in any app | Wispr Flow | By hand | MIT |
 | **AI Coworkers** | [OpenBot](https://github.com/CopilotKit/OpenBot) | AI coworkers with their own browser and tools | Grok Bot | By hand | MIT |
-| **Slack & Teams Helper** | [OpenTag](https://github.com/CopilotKit/OpenTag) | AI helper inside Slack and Microsoft Teams | Viktor | By hand | MIT |
 | **Free Local AI** | [Qwen 3.5 4B](https://ollama.com/library/qwen3.5) with [Ollama](https://github.com/ollama/ollama) | Chat with NexHub when you have no AI of your own | A paid AI plan | It is an AI | Apache-2.0, MIT |
 
 The first column says what each app does. The apps keep the names their makers gave them.
 
 **With your AI:** *Yes* means your AI can use the app through NexHub. *Its own MCP* means the app connects to your AI by itself. *By hand* means NexHub installs or opens it, and you use it yourself.
 
-The apps are free, but some need an AI provider key or another paid service. `nexhub info APP` tells you before you install.
+Every app here is free to use. Some can use an AI model, and a paid provider would cost money — the free local AI below avoids that. `nexhub info APP` tells you before you install.
+
+**NexSEO** and **NexMate** are ours, and they come with NexHub. They replace two apps that needed a paid account:
+
+- **NexSEO** finds keyword ideas from Google and DuckDuckGo autocomplete, shows how interest moved on Google Trends, and checks a page for SEO problems. It shows interest as a 0 to 100 trend score, not searches per month: no free source gives that number, and a made-up one is worse than none.
+- **NexMate** answers in Slack using the local AI on your computer, so there is no AI key. It needs a free Slack workspace and an app of your own in Socket Mode. Run `nexmate setup` for the three steps.
 
 ## Commands
 
@@ -121,6 +126,8 @@ nexhub chat                  talk to the free local AI
 nexhub allow APP             let your AI use an app
 nexhub block APP             stop your AI from using an app
 
+nexhub keywords WORD         keyword ideas            (NexSEO)
+nexhub seo URL               check a page for SEO     (NexSEO)
 nexhub read URL              read a web page          (NexPage)
 nexhub shot URL              screenshot of a page     (NexPage)
 nexhub speak "Hello"         speak text aloud         (Voicebox)
@@ -161,13 +168,14 @@ It uses [Ollama](https://ollama.com/download) to run Qwen 3.5 4B, a 3 to 4 GB do
 | Open Notebook, OpenBot | Docker |
 | OpenCode | Node.js |
 | OpenHands | Node.js 24 or newer, and uv |
+| NexMate | The local AI, a free Slack workspace, and the websockets package |
 | Local AI | Ollama, and 8 GB of memory or more |
 | iPhone, Android | A cloud terminal such as GitHub Codespaces. The hub is for computers |
 
 ## Disclaimer
 
 > [!WARNING]
-> This is version 0.2. NexPage is tested from install to use on Windows, macOS and Linux. OpenCode and OpenHands are tested to install and start on Linux. Voicebox, Open Notebook and the local AI are tested against a stand-in, not the real apps yet. The other apps are not tested by NexHub.
+> This is version 0.2. NexPage is tested from install to use on Windows, macOS and Linux. OpenCode and OpenHands are tested to install and start on Linux. Voicebox, Open Notebook and the local AI are tested against a stand-in, not the real apps yet. NexSEO and NexMate have their own tests, and NexSEO's page check is tested from end to end; their live Google, Trends and Slack calls are not tested here. The other apps are not tested by NexHub.
 >
 > NexHub does not contain the apps. It gets each one from its own project, under that project's license. Names belong to their owners, and NexHub is not affiliated with them.
 

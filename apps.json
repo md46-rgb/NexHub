@@ -58,12 +58,19 @@
     "install": {"kind": "page", "url": "https://github.com/Zackriya-Solutions/meetily/releases/latest"},
     "ai": "manual", "ai_note": "You use it by hand. Its API and MCP are in the paid PRO version."
   },
-  "openseo": {
-    "title": "SEO Research", "name": "OpenSEO", "for": "Keyword research and site checks", "instead_of": "Semrush",
-    "repo": "https://github.com/every-app/open-seo", "license": "MIT",
-    "platforms": ["windows", "macos", "linux"], "size": "varies", "cost": "Free app. Needs a paid DataForSEO key, and hosting may cost money",
-    "install": {"kind": "guide", "url": "https://github.com/every-app/open-seo#self-hosting"},
-    "ai": "own", "ai_note": "It has its own MCP server: https://openseo.so/docs/mcp"
+  "nexseo": {
+    "title": "SEO Research", "name": "NexSEO", "for": "Keyword ideas, trends and page checks", "instead_of": "Semrush",
+    "repo": "https://github.com/md46-rgb/NexHub", "license": "MIT",
+    "platforms": ["windows", "macos", "linux"], "size": "under 1 MB", "cost": "Free, no account and no paid data",
+    "install": {"kind": "bundled", "folder": "nexseo", "file": "nexseo.py", "command": "nexseo"},
+    "ai": "full", "ai_note": "Your AI can find keyword ideas, check interest over time and check a page."
+  },
+  "nexmate": {
+    "title": "Slack Helper", "name": "NexMate", "for": "An AI helper in Slack, answering from your computer", "instead_of": "Viktor",
+    "repo": "https://github.com/md46-rgb/NexHub", "license": "MIT",
+    "platforms": ["windows", "macos", "linux"], "size": "under 1 MB, plus the local AI", "cost": "Free. Needs a free Slack workspace and the local AI",
+    "install": {"kind": "bundled", "folder": "nexmate", "file": "nexmate.py", "command": "nexmate", "pip": "websockets"},
+    "ai": "manual", "ai_note": "It is an AI helper itself. Run nexmate setup, then nexmate run, and talk to it in Slack."
   },
   "openwhispr": {
     "title": "Voice Typing", "name": "OpenWhispr", "for": "Type with your voice in any app", "instead_of": "Wispr Flow",
@@ -78,13 +85,6 @@
     "platforms": ["windows", "macos"], "size": "varies, uses Docker", "cost": "Free app. The AI model you choose may cost money",
     "install": {"kind": "page", "url": "https://github.com/CopilotKit/OpenBot/releases/latest"},
     "ai": "manual", "ai_note": "It is an AI agent itself. Open it and give it the task."
-  },
-  "opentag": {
-    "title": "Slack & Teams Helper", "name": "OpenTag", "for": "AI helper inside Slack and Microsoft Teams", "instead_of": "Viktor",
-    "repo": "https://github.com/CopilotKit/OpenTag", "license": "MIT",
-    "platforms": ["macos", "linux"], "size": "varies", "cost": "Free code. Needs a Slack or Teams workspace and an AI key",
-    "install": {"kind": "guide", "url": "https://github.com/CopilotKit/OpenTag#quick-start"},
-    "ai": "manual", "ai_note": "It is an AI agent itself. You talk to it in Slack or Teams."
   },
   "local-ai": {
     "title": "Free Local AI", "name": "Qwen 3.5 4B", "for": "Chat with NexHub when you have no AI of your own", "instead_of": "A paid AI plan",

@@ -26,6 +26,13 @@ class FakeApps(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/page.html":  # a small web page, for the SEO check
+            body = b"<html><head><title>A page about coffee beans</title></head><body><h1>Coffee</h1></body></html>"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         pages = {"/health": {"status": "healthy"}, "/profiles": [{"id": "1", "name": "Rina", "language": "en"}],
                  "/api/notebooks": [{"id": "notebook:1", "name": "Café", "source_count": 2}],
                  "/api/models/defaults": {"default_chat_model": "model:1"},
@@ -184,6 +191,29 @@ class HubTest(unittest.TestCase):
         self.assertIn(b"NexPage", self.run_hub("info", "nexcrawl").stdout)
         (Path(self.folder.name) / "config.json").write_text('{"ai_allowed": ["nexcrawl"]}')
         self.assertIn(b"allowed", self.run_hub("list").stdout)
+
+    def test_bundled_tools_install_and_run(self):
+        for app_id in ("nexseo", "nexmate"):
+            done = self.run_hub("install", app_id, typed="y\nn\n")
+            self.assertEqual(done.returncode, 0, done.stdout)
+            self.assertIn(b"Ready. Run:", done.stdout)
+            self.assertTrue((Path(self.folder.name) / "apps" / app_id).exists())
+        self.assertIn(b"installed", self.run_hub("list").stdout)
+        self.allow("nexseo")
+        client = Session(self.env)
+        text, bad = client.tool("seo_check", url="http://127.0.0.1:%d/page.html" % self.server.server_port)
+        self.assertFalse(bad, text)
+        self.assertIn('"problems"', text)
+        self.assertTrue(client.tool("seo_check", url="not-a-url")[1])
+        client.close()
+
+    def test_a_bundled_tool_must_be_installed_first(self):
+        client = Session(self.env)
+        self.allow("nexseo")
+        text, bad = client.tool("seo_keywords", word="coffee")
+        self.assertTrue(bad)
+        self.assertIn("nexhub install nexseo", text)
+        client.close()
 
     def test_web_address_is_checked(self):
         for bad in ("file:///etc/passwd", "--help", "example.com", ""):
