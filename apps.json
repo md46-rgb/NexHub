@@ -1,9 +1,9 @@
 {
-  "nexpage": {
-    "title": "Web Page Reader", "name": "NexPage (Obscura)", "for": "Read web pages, links and screenshots", "instead_of": "Hosted scraping tools",
-    "repo": "https://github.com/md46-rgb/NexPage", "license": "Apache-2.0",
+  "nexcrawl": {
+    "title": "Web Page Reader", "name": "NexCrawl (Obscura)", "for": "Read web pages, links and screenshots", "instead_of": "Hosted scraping tools",
+    "repo": "https://github.com/md46-rgb/NexCrawl", "license": "Apache-2.0",
     "platforms": ["windows", "macos", "linux"], "size": "about 70 MB", "cost": "Free, no account",
-    "install": {"kind": "script", "sh": "https://raw.githubusercontent.com/md46-rgb/NexPage/main/setup.sh", "ps1": "https://raw.githubusercontent.com/md46-rgb/NexPage/main/setup.ps1"},
+    "install": {"kind": "script", "sh": "https://raw.githubusercontent.com/md46-rgb/NexCrawl/main/setup.sh", "ps1": "https://raw.githubusercontent.com/md46-rgb/NexCrawl/main/setup.ps1"},
     "ai": "full", "ai_note": "Your AI can read pages, list links and take screenshots."
   },
   "voicebox": {

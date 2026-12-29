@@ -168,7 +168,7 @@ class HubTest(unittest.TestCase):
         self.assertIn("nexhub install voicebox", client.tool("hub_install", app="voicebox")[0])
         client.close()
         client = Session(self.env, ask=False)
-        self.assertIn("said no", client.tool("hub_install", app="nexpage")[0])
+        self.assertIn("said no", client.tool("hub_install", app="nexcrawl")[0])
         self.assertIn("70 MB", client.asked[0])
         self.assertFalse((Path(self.folder.name) / "logs").exists())
         client.close()
@@ -188,7 +188,7 @@ class HubTest(unittest.TestCase):
         self.assertIn(b"not running", done.stdout)
 
     def test_old_app_name_still_works(self):
-        self.assertIn(b"NexPage", self.run_hub("info", "nexcrawl").stdout)
+        self.assertIn(b"NexCrawl", self.run_hub("info", "nexcrawl").stdout)
         (Path(self.folder.name) / "config.json").write_text('{"ai_allowed": ["nexcrawl"]}')
         self.assertIn(b"allowed", self.run_hub("list").stdout)
 
@@ -214,6 +214,20 @@ class HubTest(unittest.TestCase):
         self.assertTrue(bad)
         self.assertIn("nexhub install nexseo", text)
         client.close()
+
+    def test_doctor_reports_everything(self):
+        done = self.run_hub("doctor")
+        self.assertIn(b"APPS", done.stdout)
+        self.assertIn(b"OUR OWN TOOLS", done.stdout)
+        self.assertIn(b"not installed. Run: nexhub install nexseo", done.stdout)
+        self.assertIn(b"checks passed", done.stdout)
+        self.assertEqual(done.returncode, 1)          # nothing is set up yet, so it reports failures
+        for app_id in ("nexseo", "nexmate"):
+            self.run_hub("install", app_id, typed="y\nn\n")
+        done = self.run_hub("doctor")
+        self.assertIn(b"PASS NexMate", done.stdout)   # the fake Ollama answers for NexMate
+        self.assertIn(b"PASS Local model", done.stdout)
+        self.assertNotIn(b"Traceback", done.stdout)
 
     def test_web_address_is_checked(self):
         for bad in ("file:///etc/passwd", "--help", "example.com", ""):

@@ -20,6 +20,8 @@ VERSION = "0.1.0"
 AGENT = "Mozilla/5.0 (compatible; NexSEO/%s; +https://github.com/md46-rgb/NexHub)" % VERSION
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
 QUESTIONS = ["how", "what", "why", "best", "vs", "near me", "for beginners", "price", "free", "review"]
+# A suggestion that starts with one of these is a half sentence, not a keyword.
+STOP_START = {"or", "and", "the", "a", "an", "of", "to", "in", "on", "at", "is", "are", "vs", "but", "for", "with"}
 
 
 class SeoError(Exception):
@@ -62,6 +64,15 @@ def suggest(word, country="us", language="en"):
     return found
 
 
+def sensible(idea, word):
+    """Keep real keywords, drop the half sentences autocomplete sometimes returns."""
+    idea = re.sub(r"\s+", " ", idea).strip().lower()
+    if len(idea) < 3 or idea.split()[0] in STOP_START:
+        return ""
+    seed = [t for t in re.findall(r"[\w']+", word.lower()) if t not in STOP_START]
+    return idea if all(token in idea for token in seed) else ""
+
+
 def keywords(word, country="us", language="en", deep=False):
     """Keyword ideas: the word itself, then the word plus each letter and question."""
     seen = {}
@@ -69,8 +80,9 @@ def keywords(word, country="us", language="en", deep=False):
     for part in parts:
         text = (part + word) if part.endswith(" ") else (word + part)
         for idea in suggest(text, country, language):
-            seen.setdefault(idea.strip().lower(), 0)
-            seen[idea.strip().lower()] += 1
+            idea = sensible(idea, word)
+            if idea:
+                seen[idea] = seen.get(idea, 0) + 1
         time.sleep(0.12)
     if not seen:
         raise SeoError("No ideas came back. Check the spelling, or try again in a minute.")

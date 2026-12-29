@@ -87,7 +87,7 @@ NexHub shows what will be downloaded, the size, the cost and the license, and as
 
 | What it is | App | What it is for | Instead of | With your AI | License |
 |---|---|---|---|---|---|
-| **Web Page Reader** | [NexPage (Obscura)](https://github.com/md46-rgb/NexPage) | Read web pages, links and screenshots | Hosted scraping tools | Yes | Apache-2.0 |
+| **Web Page Reader** | [NexCrawl (Obscura)](https://github.com/md46-rgb/NexCrawl) | Read web pages, links and screenshots | Hosted scraping tools | Yes | Apache-2.0 |
 | **Voice Maker** | [Voicebox](https://github.com/jamiepine/voicebox) | Turn text into speech in your own voices | ElevenLabs | Yes | MIT |
 | **Notes Q&A** | [Open Notebook](https://github.com/lfnovo/open-notebook) | Keep sources and ask questions about them | NotebookLM | Yes | MIT |
 | **Terminal Coder** | [OpenCode](https://github.com/anomalyco/opencode) | AI coding agent for the terminal | Claude Code | By hand | MIT |
@@ -128,8 +128,8 @@ nexhub block APP             stop your AI from using an app
 
 nexhub keywords WORD         keyword ideas            (NexSEO)
 nexhub seo URL               check a page for SEO     (NexSEO)
-nexhub read URL              read a web page          (NexPage)
-nexhub shot URL              screenshot of a page     (NexPage)
+nexhub read URL              read a web page          (NexCrawl)
+nexhub shot URL              screenshot of a page     (NexCrawl)
 nexhub speak "Hello"         speak text aloud         (Voicebox)
 nexhub search "words"        search your sources      (Open Notebook)
 nexhub ask "question"        ask about your sources   (Open Notebook)
@@ -145,7 +145,7 @@ This prints the entry to paste into Claude Desktop, Claude Code, Cursor or any o
 
 You stay in control:
 
-- Your AI cannot use an app until you allow it: `nexhub allow nexpage`. Undo it with `nexhub block nexpage`.
+- Your AI cannot use an app until you allow it: `nexhub allow nexcrawl`. Undo it with `nexhub block nexcrawl`.
 - When your AI wants to install something, you are asked first.
 - NexHub runs on your computer and has no account or tracking.
 
@@ -175,7 +175,7 @@ It uses [Ollama](https://ollama.com/download) to run Qwen 3.5 4B, a 3 to 4 GB do
 ## Disclaimer
 
 > [!WARNING]
-> This is version 0.2. NexPage is tested from install to use on Windows, macOS and Linux. OpenCode and OpenHands are tested to install and start on Linux. Voicebox, Open Notebook and the local AI are tested against a stand-in, not the real apps yet. NexSEO and NexMate have their own tests, and NexSEO's page check is tested from end to end; their live Google, Trends and Slack calls are not tested here. The other apps are not tested by NexHub.
+> This is version 0.2. NexCrawl is tested from install to use on Windows, macOS and Linux. OpenCode and OpenHands are tested to install and start on Linux. Voicebox, Open Notebook and the local AI are tested against a stand-in, not the real apps yet. NexSEO and NexMate have their own tests, and NexSEO's page check is tested from end to end; their live Google, Trends and Slack calls are not tested here. The other apps are not tested by NexHub.
 >
 > NexHub does not contain the apps. It gets each one from its own project, under that project's license. Names belong to their owners, and NexHub is not affiliated with them.
 
