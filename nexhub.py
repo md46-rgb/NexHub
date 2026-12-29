@@ -20,7 +20,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("NEXHUB_HOME") or Path.home() / ".nexhub")
 APPS = json.loads((HERE / "apps.json").read_text(encoding="utf-8"))
@@ -169,8 +169,27 @@ def find_ollama():
     return found
 
 
-def local_model_ready():
-    models = call("local-ai", "/api/tags", timeout=2).get("models") or []
+def wake_ollama():
+    """Ollama is installed but asleep: asking it once starts its service."""
+    ollama = find_ollama()
+    if not ollama:
+        return False
+    try:
+        subprocess.run([ollama, "list"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return True
+
+
+def local_model_ready(wake=True):
+    try:
+        models = call("local-ai", "/api/tags", timeout=3).get("models") or []
+    except HubError:
+        if not wake or not wake_ollama():
+            raise
+        time.sleep(2)
+        models = call("local-ai", "/api/tags", timeout=10).get("models") or []
     return APPS["local-ai"]["install"]["model"] in [m.get("name") for m in models]
 
 
@@ -701,14 +720,18 @@ def chat_command(question=None):
 
 # ---------- doctor: one command that checks everything ----------
 
+SOFT = ("is busy right now", "asked us to wait")  # someone else's limit, not a fault of ours
+
+
 def one_check(name, action):
-    """Run one check. Returns (name, ok, detail) and never raises."""
+    """Run one check. Returns (name, ok, detail) and never raises. ok can be "WAIT"."""
     started = time.time()
     try:
         detail = action()
         ok = True
     except HubError as error:
-        detail, ok = str(error), False
+        detail = str(error)
+        ok = "WAIT" if any(part in detail for part in SOFT) else False
     except Exception as error:
         detail, ok = "%s: %s" % (type(error).__name__, error), False
     return name, ok, "%s (%.1fs)" % (detail, time.time() - started)
@@ -717,7 +740,7 @@ def one_check(name, action):
 def show_checks(title, checks):
     print("\n" + title)
     for name, ok, detail in checks:
-        print("  %s %-24s %s" % ("PASS" if ok else "FAIL", name, detail))
+        print("  %s %-24s %s" % ("WAIT" if ok == "WAIT" else "PASS" if ok else "FAIL", name, detail))
     return checks
 
 
@@ -770,9 +793,13 @@ def doctor_command(full=False):
     show_checks("CONNECTIONS", net)
     checks = ours + ai + net
 
-    failed = [name for name, ok, _ in checks if not ok]
+    failed = [name for name, ok, _ in checks if ok is False]
+    waiting = [name for name, ok, _ in checks if ok == "WAIT"]
     print("\n%d of %d apps ready on this computer. %d checks passed, %d failed."
-          % (len(ready), len([a for a in APPS if SYSTEM in APPS[a]["platforms"]]), len(checks) - len(failed), len(failed)))
+          % (len(ready), len([a for a in APPS if SYSTEM in APPS[a]["platforms"]]),
+             len([c for c in checks if c[1] is True]), len(failed)))
+    if waiting:
+        print("Busy, try again later: " + ", ".join(waiting))
     if failed:
         print("Look at: " + ", ".join(failed))
     return 1 if failed else 0

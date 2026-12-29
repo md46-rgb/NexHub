@@ -238,6 +238,16 @@ class HubTest(unittest.TestCase):
         self.assertIn('"problems"', text)
         self.assertNotIn("old one", tool.read_text(encoding="utf-8"))
 
+    def test_someone_elses_limit_is_a_wait_not_a_failure(self):
+        import nexhub
+        def busy():
+            raise nexhub.HubError("trends.google.com is busy right now and asked us to wait.")
+        name, ok, detail = nexhub.one_check("Trend", busy)
+        self.assertEqual(ok, "WAIT")
+        self.assertIn("busy right now", detail)
+        name, ok, detail = nexhub.one_check("Other", lambda: (_ for _ in ()).throw(nexhub.HubError("broken")))
+        self.assertIs(ok, False)
+
     def test_first_idea_reads_json(self):
         import nexhub
         nexhub.seo_keywords = lambda word, country="us": '[\n "coffee beans",\n "best coffee beans"\n]'

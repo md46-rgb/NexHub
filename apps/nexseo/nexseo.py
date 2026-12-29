@@ -16,7 +16,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 AGENT = "Mozilla/5.0 (compatible; NexSEO/%s; +https://github.com/md46-rgb/NexHub)" % VERSION
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
 QUESTIONS = ["how", "what", "why", "best", "vs", "near me", "for beginners", "price", "free", "review"]
@@ -28,6 +28,22 @@ class SeoError(Exception):
     """One plain message for the person."""
 
 
+COOKIE = {"value": "CONSENT=YES+"}
+
+
+def prime_trends():
+    """Google Trends hands out a cookie on the first visit and refuses without it."""
+    try:
+        request = urllib.request.Request("https://trends.google.com/trends/explore", headers={"User-Agent": AGENT})
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(request, timeout=15) as response:
+            parts = [c.split(";")[0] for c in response.headers.get_all("Set-Cookie") or []]
+        if parts:
+            COOKIE["value"] = "; ".join(["CONSENT=YES+"] + parts)
+    except Exception:
+        pass
+
+
 def get(url, headers=None, tries=3):
     request = urllib.request.Request(url, headers=dict({"User-Agent": AGENT}, **(headers or {})))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -37,9 +53,13 @@ def get(url, headers=None, tries=3):
                 return response.read().decode(response.headers.get_content_charset() or "utf-8", "replace")
         except urllib.error.HTTPError as error:
             if error.code in (429, 503) and attempt + 1 < tries:
-                time.sleep(2 * (attempt + 1))
+                time.sleep(5 * (attempt + 1))
                 continue
-            raise SeoError("%s answered %d. Wait a minute and try again." % (urllib.parse.urlsplit(url).netloc, error.code))
+            host = urllib.parse.urlsplit(url).netloc
+            if error.code in (429, 503):
+                raise SeoError("%s is busy right now and asked us to wait. This is their limit, not a fault here. "
+                               "Try again in a few minutes." % host)
+            raise SeoError("%s answered %d. Wait a minute and try again." % (host, error.code))
         except OSError as error:
             if attempt + 1 < tries:
                 time.sleep(1 + attempt)
@@ -94,9 +114,10 @@ def trends(words, country="", months=12):
     words = [w for w in words if w][:5]
     if not words:
         raise SeoError("Give at least one word.")
+    prime_trends()
     token_url = ("https://trends.google.com/trends/api/explore?hl=en-US&tz=0&req=" + urllib.parse.quote(json.dumps(
         {"comparisonItem": [{"keyword": w, "geo": country, "time": "today %d-m" % months} for w in words], "category": 0, "property": ""})))
-    raw = get(token_url, {"Cookie": "CONSENT=YES+", "Accept-Language": "en-US,en;q=0.9"})
+    raw = get(token_url, {"Cookie": COOKIE["value"], "Accept-Language": "en-US,en;q=0.9"})
     try:
         widgets = json.loads(raw[raw.index("{"):])["widgets"]
         widget = [w for w in widgets if w.get("id") == "TIMESERIES"][0]
@@ -104,7 +125,7 @@ def trends(words, country="", months=12):
         raise SeoError("Google Trends did not answer as expected. Try again in a minute.")
     data_url = ("https://trends.google.com/trends/api/widgetdata/multiline?hl=en-US&tz=0&req="
                 + urllib.parse.quote(json.dumps(widget["request"])) + "&token=" + urllib.parse.quote(widget["token"]))
-    raw = get(data_url, {"Cookie": "CONSENT=YES+", "Accept-Language": "en-US,en;q=0.9"})
+    raw = get(data_url, {"Cookie": COOKIE["value"], "Accept-Language": "en-US,en;q=0.9"})
     rows = json.loads(raw[raw.index("{"):])["default"]["timelineData"]
     out = []
     for number, word in enumerate(words):
