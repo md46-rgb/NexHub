@@ -20,7 +20,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("NEXHUB_HOME") or Path.home() / ".nexhub")
 APPS = json.loads((HERE / "apps.json").read_text(encoding="utf-8"))
@@ -136,7 +136,7 @@ def bundled_refresh(app_id):
         print("Could not update %s (%s). The old one is still there." % (APPS[app_id]["name"], error))
 
 
-def bundled_run(app_id, *args):
+def bundled_run(app_id, *args, timeout=300):
     """Run a bundled tool and give back what it printed."""
     install = APPS[app_id]["install"]
     path = HOME / "apps" / app_id / install["file"]
@@ -144,7 +144,7 @@ def bundled_run(app_id, *args):
         raise HubError("%s is not set up yet. Run: nexhub install %s" % (APPS[app_id]["name"], app_id))
     bundled_refresh(app_id)
     done = subprocess.run([sys.executable, str(path), *args], stdin=subprocess.DEVNULL,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=300)
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
     if done.returncode != 0:
         raise HubError(done.stderr.decode("utf-8", "replace").strip()[-400:] or "It stopped with an error.")
     return done.stdout.decode("utf-8", "replace").strip()
@@ -467,6 +467,52 @@ def notes_ask(question, notebook_id=None):
     return call("open-notebook", "/api/search/ask/simple", data, timeout=600)["answer"]
 
 
+def new_file(prefix, suffix):
+    """A fresh path in the NexHub files folder, so nothing is ever overwritten."""
+    folder = HOME / "files"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / ("%s-%s-%s.%s" % (prefix, time.strftime("%Y%m%d-%H%M%S"), secrets.token_hex(2), suffix))
+
+
+def voice_voices(language=None):
+    args = ["voices"]
+    if language:
+        args += ["--language", language]
+    return bundled_run("nexvoice", *args)[:MAX_TEXT]
+
+
+def voice_say(text, out=None, voice=None, language=None, rate=0):
+    out = out or str(new_file("speech", "mp3"))
+    args = ["say", text, "--out", out]
+    for name, value in (("--voice", voice), ("--language", language)):
+        if value:
+            args += [name, str(value)]
+    if rate:
+        args += ["--rate", str(int(rate))]
+    told = bundled_run("nexvoice", *args, timeout=900)
+    return "%s\nFile: %s" % (told, out)
+
+
+def video_spec():
+    return bundled_run("nexvideo", "spec")
+
+
+def video_make(plan, out=None):
+    """Build the video described by `plan`, a JSON object, exactly as written."""
+    if isinstance(plan, str):
+        try:
+            plan = json.loads(plan)
+        except json.JSONDecodeError as error:
+            raise HubError("The plan is not valid JSON (%s). Call video_spec to see the format." % error)
+    if not isinstance(plan, dict):
+        raise HubError("The plan must be one JSON object. Call video_spec to see the format.")
+    out = out or str(new_file("video", "mp4"))
+    written = new_file("plan", "json")
+    written.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+    told = bundled_run("nexvideo", "make", str(written), "--out", out, "--quiet", timeout=3600)
+    return "%s\nFile: %s" % (told, out)
+
+
 def text_arg(description):
     return {"type": "string", "description": description}
 
@@ -482,6 +528,17 @@ TOOLS = {
                   {"words": text_arg("Keywords separated by commas")}, ["words"], False),
     "seo_check": ("nexseo", seo_check, "Check a page for SEO problems: title, description, headings, images, links and speed.",
                   {"url": text_arg("Full web address"), "word": text_arg("The keyword this page is for")}, ["url"], False),
+    "voice_voices": ("nexvoice", voice_voices, "List the voices NexVoice can speak in. Free, no account.",
+                     {"language": text_arg("Only this language, such as bn, en or en-US")}, [], False),
+    "voice_say": ("nexvoice", voice_say, "Write spoken words to a sound file, exactly as given. Free, no account.",
+                  {"text": text_arg("The exact words to speak"), "out": text_arg("Where to write the file. Leave out for a new file."),
+                   "voice": text_arg("Voice name from voice_voices"), "language": text_arg("Pick a voice in this language, such as bn"),
+                   "rate": {"type": "integer", "description": "Speed, -50 slower to 50 faster"}}, ["text"], True),
+    "video_spec": ("nexvideo", video_spec, "Read the plan format for video_make. Call this first, then write a plan that follows it.",
+                   {}, [], False),
+    "video_make": ("nexvideo", video_make, "Build a video from a plan of scenes. It draws exactly the plan: the same words, the same order, nothing added or invented. Call video_spec first for the format.",
+                   {"plan": text_arg("The plan, as a JSON object or a JSON string"),
+                    "out": text_arg("Where to write the .mp4. Leave out for a new file.")}, ["plan"], True),
     "voice_list": ("voicebox", voice_list, "List the voices in Voicebox.", {}, [], False),
     "voice_speak": ("voicebox", voice_speak, "Speak text aloud on this computer with Voicebox.",
                     {"text": text_arg("What to say"), "voice": text_arg("Voice name from voice_list")}, ["text"], True),
@@ -514,6 +571,13 @@ When the person first brings up NexHub, or asks what it can do:
 2. Explain in the person's own language, in simple words, what each app is for and which paid app it can replace.
 3. Say which apps you can use for them, which they use by hand, and which may cost money.
 4. Ask what they want to do, and suggest the one app that fits.
+
+Making a video or a voice-over:
+1. Call video_spec once to read the plan format.
+2. Write a plan that says exactly what the person asked for: their words, their order, their timing.
+3. Call video_make with it. It draws that plan and nothing else, so the result is what they asked for.
+Do not invent words, scenes or claims they did not give you. If something is missing, ask them.
+For speech on its own, voice_say writes the exact words to a sound file.
 
 Rules:
 - Never set up an app unless the person wants it. hub_install asks them for permission.
@@ -778,6 +842,14 @@ def doctor_command(full=False):
         ours.append(one_check("NexMate", lambda: " | ".join(line.strip() for line in bundled_run("nexmate", "status").splitlines() if line.strip())))
     else:
         ours.append(("NexMate", False, "not installed. Run: nexhub install nexmate"))
+    if (HOME / "apps" / "nexvoice" / "nexvoice.py").exists():
+        ours.append(one_check("NexVoice", lambda: " | ".join(line.strip() for line in bundled_run("nexvoice", "check").splitlines()[1:] if line.strip())))
+    else:
+        ours.append(("NexVoice", False, "not installed. Run: nexhub install nexvoice"))
+    if (HOME / "apps" / "nexvideo" / "nexvideo.py").exists():
+        ours.append(one_check("NexVideo", lambda: " | ".join(line.strip() for line in bundled_run("nexvideo", "check").splitlines()[1:] if line.strip())))
+    else:
+        ours.append(("NexVideo", False, "not installed. Run: nexhub install nexvideo"))
     show_checks("OUR OWN TOOLS", ours)
 
     ai = [one_check("Ollama", lambda: "found at " + (find_ollama() or raise_hub("Ollama is not installed.")))]

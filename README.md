@@ -96,6 +96,8 @@ NexHub shows what will be downloaded, the size, the cost and the license, and as
 | **Video Editor** | [OpenCut](https://github.com/OpenCut-app/OpenCut) | Edit videos in the browser | CapCut | By hand | MIT |
 | **Meeting Notes** | [Meetily](https://github.com/Zackriya-Solutions/meetily) | Record, transcribe and summarize meetings | Paid meeting note apps | By hand | MIT |
 | **SEO Research** | **NexSEO** (ours) | Keyword ideas, trends and page checks | Semrush | Yes | MIT |
+| **Text to Speech** | **NexVoice** (ours) | Turn any text into a speech file, in your own language | ElevenLabs | Yes | MIT |
+| **Video Maker** | **NexVideo** (ours) | Build an exact video from a written plan, with voice-over | InVideo | Yes | MIT |
 | **Slack Helper** | **NexMate** (ours) | An AI helper in Slack, answering from your computer | Viktor | It is an AI | MIT |
 | **Voice Typing** | [OpenWhispr](https://github.com/OpenWhispr/openwhispr) | Type with your voice in any app | Wispr Flow | By hand | MIT |
 | **AI Coworkers** | [OpenBot](https://github.com/CopilotKit/OpenBot) | AI coworkers with their own browser and tools | Grok Bot | By hand | MIT |
@@ -175,9 +177,9 @@ It uses [Ollama](https://ollama.com/download) to run Qwen 3.5 4B, a 3 to 4 GB do
 ## Disclaimer
 
 > [!WARNING]
-> This is version 0.2. NexCrawl is tested from install to use on Windows, macOS and Linux. OpenCode and OpenHands are tested to install and start on Linux. Voicebox, Open Notebook and the local AI are tested against a stand-in, not the real apps yet. NexSEO and NexMate have their own tests, and NexSEO's page check is tested from end to end; their live Google, Trends and Slack calls are not tested here. The other apps are not tested by NexHub.
+> This is version 0.2. NexCrawl is tested from install to use on Windows, macOS and Linux. OpenCode and OpenHands are tested to install and start on Linux. Voicebox, Open Notebook and the local AI are tested against a stand-in, not the real apps yet. NexSEO, NexMate, NexVoice and NexVideo have their own tests; NexSEO's page check and NexVideo are tested from end to end, and NexVoice's engines are not run in the tests; their live Google, Trends and Slack calls are not tested here. The other apps are not tested by NexHub.
 >
-> NexHub does not contain the apps. It gets each one from its own project, under that project's license. Names belong to their owners, and NexHub is not affiliated with them.
+> NexHub does not contain the apps. It gets each one from its own project, under that project's license. Names belong to their owners, and NexHub is not affiliated with them. Who made what is recorded in [NOTICE.md](NOTICE.md).
 
 ## License
 
