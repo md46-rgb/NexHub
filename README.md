@@ -85,20 +85,23 @@ NexHub shows what will be downloaded, the size, the cost and the license, and as
 
 ## Apps
 
-| App | What it is for | Instead of | With your AI | License |
-|---|---|---|---|---|
-| [NexCrawl (Obscura)](https://github.com/md46-rgb/NexCrawl) | Read web pages, links and screenshots | Hosted scraping tools | Yes | Apache-2.0 |
-| [Voicebox](https://github.com/jamiepine/voicebox) | Turn text into speech in your own voices | ElevenLabs | Yes | MIT |
-| [Open Notebook](https://github.com/lfnovo/open-notebook) | Keep sources and ask questions about them | NotebookLM | Yes | MIT |
-| [OpenCode](https://github.com/anomalyco/opencode) | AI coding agent for the terminal | Claude Code | By hand | MIT |
-| [OpenHands](https://github.com/OpenHands/OpenHands) | AI software developer with a web page | Devin | By hand | MIT |
-| [OpenDesign](https://github.com/nexu-io/open-design) | Make websites, slides and prototypes with AI | Claude Design | Its own MCP | Apache-2.0 |
-| [OpenCut](https://github.com/OpenCut-app/OpenCut) | Edit videos in the browser | CapCut | By hand | MIT |
-| [Meetily](https://github.com/Zackriya-Solutions/meetily) | Record, transcribe and summarize meetings | Paid meeting note apps | By hand | MIT |
-| [OpenSEO](https://github.com/every-app/open-seo) | Keyword research and site checks | Semrush | Its own MCP | MIT |
-| [OpenWhispr](https://github.com/OpenWhispr/openwhispr) | Type with your voice in any app | Wispr Flow | By hand | MIT |
-| [OpenBot](https://github.com/CopilotKit/OpenBot) | AI coworkers with their own browser and tools | Grok Bot | By hand | MIT |
-| [OpenTag](https://github.com/CopilotKit/OpenTag) | AI helper inside Slack and Microsoft Teams | Viktor | By hand | MIT |
+| What it is | App | What it is for | Instead of | With your AI | License |
+|---|---|---|---|---|---|
+| **Web Page Reader** | [NexPage (Obscura)](https://github.com/md46-rgb/NexPage) | Read web pages, links and screenshots | Hosted scraping tools | Yes | Apache-2.0 |
+| **Voice Maker** | [Voicebox](https://github.com/jamiepine/voicebox) | Turn text into speech in your own voices | ElevenLabs | Yes | MIT |
+| **Notes Q&A** | [Open Notebook](https://github.com/lfnovo/open-notebook) | Keep sources and ask questions about them | NotebookLM | Yes | MIT |
+| **Terminal Coder** | [OpenCode](https://github.com/anomalyco/opencode) | AI coding agent for the terminal | Claude Code | By hand | MIT |
+| **Web Coder** | [OpenHands](https://github.com/OpenHands/OpenHands) | AI software developer with a web page | Devin | By hand | MIT |
+| **Design Maker** | [OpenDesign](https://github.com/nexu-io/open-design) | Make websites, slides and prototypes with AI | Claude Design | Its own MCP | Apache-2.0 |
+| **Video Editor** | [OpenCut](https://github.com/OpenCut-app/OpenCut) | Edit videos in the browser | CapCut | By hand | MIT |
+| **Meeting Notes** | [Meetily](https://github.com/Zackriya-Solutions/meetily) | Record, transcribe and summarize meetings | Paid meeting note apps | By hand | MIT |
+| **SEO Research** | [OpenSEO](https://github.com/every-app/open-seo) | Keyword research and site checks | Semrush | Its own MCP | MIT |
+| **Voice Typing** | [OpenWhispr](https://github.com/OpenWhispr/openwhispr) | Type with your voice in any app | Wispr Flow | By hand | MIT |
+| **AI Coworkers** | [OpenBot](https://github.com/CopilotKit/OpenBot) | AI coworkers with their own browser and tools | Grok Bot | By hand | MIT |
+| **Slack & Teams Helper** | [OpenTag](https://github.com/CopilotKit/OpenTag) | AI helper inside Slack and Microsoft Teams | Viktor | By hand | MIT |
+| **Free Local AI** | [Qwen 3.5 4B](https://ollama.com/library/qwen3.5) with [Ollama](https://github.com/ollama/ollama) | Chat with NexHub when you have no AI of your own | A paid AI plan | It is an AI | Apache-2.0, MIT |
+
+The first column says what each app does. The apps keep the names their makers gave them.
 
 **With your AI:** *Yes* means your AI can use the app through NexHub. *Its own MCP* means the app connects to your AI by itself. *By hand* means NexHub installs or opens it, and you use it yourself.
 
@@ -114,11 +117,12 @@ nexhub install APP           install an app, after asking
 nexhub open APP              open an app
 
 nexhub connect               show how to connect your AI
+nexhub chat                  talk to the free local AI
 nexhub allow APP             let your AI use an app
 nexhub block APP             stop your AI from using an app
 
-nexhub read URL              read a web page          (NexCrawl)
-nexhub shot URL              screenshot of a page     (NexCrawl)
+nexhub read URL              read a web page          (NexPage)
+nexhub shot URL              screenshot of a page     (NexPage)
 nexhub speak "Hello"         speak text aloud         (Voicebox)
 nexhub search "words"        search your sources      (Open Notebook)
 nexhub ask "question"        ask about your sources   (Open Notebook)
@@ -134,9 +138,20 @@ This prints the entry to paste into Claude Desktop, Claude Code, Cursor or any o
 
 You stay in control:
 
-- Your AI cannot use an app until you allow it: `nexhub allow nexcrawl`. Undo it with `nexhub block nexcrawl`.
+- Your AI cannot use an app until you allow it: `nexhub allow nexpage`. Undo it with `nexhub block nexpage`.
 - When your AI wants to install something, you are asked first.
 - NexHub runs on your computer and has no account or tracking.
+
+## No AI of your own?
+
+NexHub can set up a free one that runs on your computer:
+
+```bash
+nexhub install local-ai
+nexhub chat
+```
+
+It uses [Ollama](https://ollama.com/download) to run Qwen 3.5 4B, a 3 to 4 GB download. There is no account and no cost, and your chats stay on your computer. It can explain the apps and use the ones you allow, such as reading a web page. It is a small model, so it can be slow and it can be wrong.
 
 ## Requirements
 
@@ -144,13 +159,15 @@ You stay in control:
 |---|---|
 | NexHub | Python 3.8 or newer on Windows, macOS or Linux |
 | Open Notebook, OpenBot | Docker |
-| OpenCode, OpenHands | Node.js |
+| OpenCode | Node.js |
+| OpenHands | Node.js 24 or newer, and uv |
+| Local AI | Ollama, and 8 GB of memory or more |
 | iPhone, Android | A cloud terminal such as GitHub Codespaces. The hub is for computers |
 
 ## Disclaimer
 
 > [!WARNING]
-> This is version 0.1. NexCrawl is tested from install to use on Windows, macOS and Linux. Voicebox and Open Notebook are tested against a stand-in, not the real apps yet.
+> This is version 0.2. NexPage is tested from install to use on Windows, macOS and Linux. OpenCode and OpenHands are tested to install and start on Linux. Voicebox, Open Notebook and the local AI are tested against a stand-in, not the real apps yet. The other apps are not tested by NexHub.
 >
 > NexHub does not contain the apps. It gets each one from its own project, under that project's license. Names belong to their owners, and NexHub is not affiliated with them.
 

@@ -4,12 +4,12 @@
 <rect x="1" y="1" width="998" height="388" rx="16" fill="#070c18" stroke="url(#e)" stroke-width="2"/>
 <path d="M2 44H998" stroke="#1e293b"/><circle cx="28" cy="23" r="6.5" fill="#f87171"/><circle cx="50" cy="23" r="6.5" fill="#fbbf24"/><circle cx="72" cy="23" r="6.5" fill="#34d399"/>
 <clipPath id="c0"><rect x="26" y="62" width="164" height="30"/></clipPath><text clip-path="url(#c0)" x="28" y="84" class="m" xml:space="preserve" fill="#f1f5f9"><tspan fill="#a78bfa">$ </tspan>nexhub setup</text>
-<text id="o1" x="28" y="114" class="m" xml:space="preserve" fill="#94a3b8"> 1. NexCrawl (Obscura)   Read web pages, links and screenshots</text>
+<text id="o1" x="28" y="114" class="m" xml:space="preserve" fill="#94a3b8"> 1. NexPage (Obscura)    Read web pages, links and screenshots</text>
 <text id="o2" x="28" y="144" class="m" xml:space="preserve" fill="#94a3b8"> 2. Voicebox             Turn text into speech in your own voices</text>
 <text id="o3" x="28" y="174" class="m" xml:space="preserve" fill="#94a3b8"> 3. Open Notebook        Keep sources and ask questions about them</text>
 <text id="o4" x="28" y="204" class="m" xml:space="preserve" fill="#fbbf24">Which ones do you want? 1</text>
-<text id="o5" x="28" y="234" class="m" xml:space="preserve" fill="#fbbf24">Go ahead with NexCrawl (Obscura)? [y/N] y</text>
-<text id="o6" x="28" y="264" class="m" xml:space="preserve" fill="#f472b6">Done: NexCrawl (Obscura)</text>
+<text id="o5" x="28" y="234" class="m" xml:space="preserve" fill="#fbbf24">Go ahead with NexPage (Obscura)? [y/N] y</text>
+<text id="o6" x="28" y="264" class="m" xml:space="preserve" fill="#f472b6">Done: NexPage (Obscura)</text>
 <clipPath id="c7"><rect x="26" y="272" width="534" height="30"/></clipPath><text clip-path="url(#c7)" x="28" y="294" class="m" xml:space="preserve" fill="#f1f5f9"><tspan fill="#a78bfa">$ </tspan>nexhub read https://example.com --format links</text>
 <text id="o8" x="28" y="324" class="m" xml:space="preserve" fill="#94a3b8">https://iana.org/help/example-domains    Learn more</text>
 <clipPath id="c9"><rect x="26" y="332" width="185" height="30"/></clipPath><text clip-path="url(#c9)" x="28" y="354" class="m" xml:space="preserve" fill="#f1f5f9"><tspan fill="#a78bfa">$ </tspan>nexhub connect</text>

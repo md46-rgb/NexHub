@@ -28,12 +28,18 @@ class FakeApps(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         pages = {"/health": {"status": "healthy"}, "/profiles": [{"id": "1", "name": "Rina", "language": "en"}],
                  "/api/notebooks": [{"id": "notebook:1", "name": "Café", "source_count": 2}],
-                 "/api/models/defaults": {"default_chat_model": "model:1"}}
+                 "/api/models/defaults": {"default_chat_model": "model:1"},
+                 "/api/tags": {"models": [{"name": "qwen3.5:4b"}]}}
         self.reply(pages[self.path]) if self.path in pages else self.reply({"detail": "no"}, 404)
 
     def do_POST(self):
         data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         SEEN.append((self.path, data))
+        if self.path == "/api/chat":  # like Ollama: first ask for a tool, then answer with what it returned
+            last = data["messages"][-1]
+            message = {"role": "assistant", "content": "Done: " + last["content"]} if last["role"] == "tool" else {
+                "role": "assistant", "content": "", "tool_calls": [{"function": {"name": "voice_speak", "arguments": {"text": "hi"}}}]}
+            return self.reply({"message": message})
         self.reply({"/speak": {"id": "g"}, "/api/sources/json": {"id": "source:1"}, "/api/notebooks": {"id": "notebook:2", "name": "x"},
                     "/api/search": {"results": [{"title": "hit"}]}, "/api/search/ask/simple": {"answer": "42"}}[self.path])
 
@@ -82,7 +88,7 @@ class HubTest(unittest.TestCase):
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeApps)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         url = "http://127.0.0.1:%d" % self.server.server_port
-        self.env = dict(os.environ, NEXHUB_HOME=self.folder.name, NEXHUB_VOICEBOX_URL=url, NEXHUB_OPEN_NOTEBOOK_URL=url, PYTHONUTF8="0")
+        self.env = dict(os.environ, NEXHUB_HOME=self.folder.name, NEXHUB_VOICEBOX_URL=url, NEXHUB_OPEN_NOTEBOOK_URL=url, NEXHUB_LOCAL_AI_URL=url, PYTHONUTF8="0")
         self.env.pop("NEXHUB_TEST_STDIN", None)
 
     def tearDown(self):
@@ -101,7 +107,7 @@ class HubTest(unittest.TestCase):
 
     def test_catalog(self):
         for app_id, app in nexhub.APPS.items():
-            for key in ("name", "for", "instead_of", "repo", "license", "platforms", "size", "cost", "install", "ai", "ai_note"):
+            for key in ("title", "name", "for", "instead_of", "repo", "license", "platforms", "size", "cost", "install", "ai", "ai_note"):
                 self.assertIn(key, app, app_id)
             nexhub.plan(app_id)
 
@@ -155,10 +161,29 @@ class HubTest(unittest.TestCase):
         self.assertIn("nexhub install voicebox", client.tool("hub_install", app="voicebox")[0])
         client.close()
         client = Session(self.env, ask=False)
-        self.assertIn("said no", client.tool("hub_install", app="nexcrawl")[0])
+        self.assertIn("said no", client.tool("hub_install", app="nexpage")[0])
         self.assertIn("70 MB", client.asked[0])
         self.assertFalse((Path(self.folder.name) / "logs").exists())
         client.close()
+
+    def test_local_ai_uses_an_app_only_after_a_yes(self):
+        done = self.run_hub("chat", "say hi", typed="n\n")
+        self.assertIn(b"The person said no", done.stdout)
+        self.assertNotIn("/speak", [path for path, _ in SEEN])
+        done = self.run_hub("chat", "say hi", typed="y\n")
+        self.assertIn(b"Done: Voicebox accepted", done.stdout)
+        self.assertIn(("/speak", {"text": "hi"}), SEEN)
+
+    def test_local_ai_says_what_is_missing(self):
+        self.env["NEXHUB_LOCAL_AI_URL"] = "http://127.0.0.1:9"
+        done = self.run_hub("chat", "hi")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn(b"not running", done.stdout)
+
+    def test_old_app_name_still_works(self):
+        self.assertIn(b"NexPage", self.run_hub("info", "nexcrawl").stdout)
+        (Path(self.folder.name) / "config.json").write_text('{"ai_allowed": ["nexcrawl"]}')
+        self.assertIn(b"allowed", self.run_hub("list").stdout)
 
     def test_web_address_is_checked(self):
         for bad in ("file:///etc/passwd", "--help", "example.com", ""):
