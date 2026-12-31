@@ -360,8 +360,6 @@ def speak_scene(scene, plan, folder, number):
 
 
 def make(plan, out, quiet=False):
-    need_ffmpeg()
-    need_pillow()
     scenes = plan.get("scenes")
     if not isinstance(scenes, list) or not scenes:
         raise VideoError("The plan has no scenes. Run 'nexvideo spec' to see the format.")
@@ -370,6 +368,8 @@ def make(plan, out, quiet=False):
             raise VideoError("Scene %d is not an object. Run 'nexvideo spec' to see the format." % number)
         if not (scene.get("text") or scene.get("image") or scene.get("say")):
             raise VideoError("Scene %d has nothing in it: no text, no image and nothing to say." % number)
+    need_ffmpeg()  # after the plan is checked, so a mistake in the plan is named first
+    need_pillow()
 
     if plan.get("width") and plan.get("height"):
         size = (int(plan["width"]), int(plan["height"]))
