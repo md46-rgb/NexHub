@@ -263,9 +263,47 @@ class HubTest(unittest.TestCase):
         for app_id in ("nexseo", "nexmate"):
             self.run_hub("install", app_id, typed="y\nn\n")
         done = self.run_hub("doctor")
-        self.assertIn(b"PASS NexMate", done.stdout)   # the fake Ollama answers for NexMate
+        self.assertIn(b"TODO NexMate", done.stdout)   # the model answers, but there are no Slack tokens yet
+        self.assertIn(b"Needs setup from you: NexMate", done.stdout)
         self.assertIn(b"PASS Local model", done.stdout)
         self.assertNotIn(b"Traceback", done.stdout)
+
+    def test_the_plan_names_every_download(self):
+        for app_id, app in nexhub.APPS.items():
+            package = app["install"].get("pip")
+            if package:
+                self.assertIn(package, nexhub.plan(app_id))
+                self.assertNotIn("Nothing else is downloaded", nexhub.plan(app_id))
+
+    def test_an_opened_page_is_not_called_installed(self):
+        text = nexhub.finished("voicebox")
+        self.assertNotIn("Done", text)
+        self.assertIn("not installed yet", text)
+        self.assertIn("voice profile", text)
+        self.assertEqual(nexhub.finished("nexseo"), "Done: NexSEO")
+
+    def test_a_missing_voice_is_explained(self):
+        class NoVoice(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = b'{"detail":"No voice profile resolved. Pass `profile`."}'
+                self.rfile.read(int(self.headers["Content-Length"]))
+                self.send_response(400)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), NoVoice)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.env["NEXHUB_VOICEBOX_URL"] = "http://127.0.0.1:%d" % server.server_port
+        done = self.run_hub("speak", "Hello")
+        server.shutdown()
+        server.server_close()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn(b"create a voice profile", done.stdout)
+        self.assertNotIn(b"detail", done.stdout)
 
     def test_web_address_is_checked(self):
         for bad in ("file:///etc/passwd", "--help", "example.com", ""):

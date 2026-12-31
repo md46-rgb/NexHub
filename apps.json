@@ -40,6 +40,7 @@
       "url": "https://github.com/jamiepine/voicebox/releases/latest"
     },
     "service": "http://127.0.0.1:17493",
+    "next": "in Voicebox, create a voice profile and choose it as the default in Settings > MCP. Then try: nexhub speak \"Hello\"",
     "ai": "full",
     "ai_note": "While Voicebox is open, your AI can list voices and speak text."
   },
@@ -209,7 +210,7 @@
       "macos",
       "linux"
     ],
-    "size": "under 1 MB, plus the local AI",
+    "size": "a few MB with its Python package, plus the local AI",
     "cost": "Free. Needs a free Slack workspace and the local AI",
     "install": {
       "kind": "bundled",
@@ -297,7 +298,7 @@
       "macos",
       "linux"
     ],
-    "size": "under 1 MB",
+    "size": "a few MB with its Python package",
     "cost": "Free, no account and nothing per word",
     "install": {
       "kind": "bundled",
@@ -321,7 +322,7 @@
       "macos",
       "linux"
     ],
-    "size": "under 1 MB, plus ffmpeg",
+    "size": "a few MB with its Python package, plus ffmpeg",
     "cost": "Free, no account and no watermark",
     "install": {
       "kind": "bundled",

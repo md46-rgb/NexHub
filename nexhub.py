@@ -20,7 +20,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-VERSION = "0.8.0"
+VERSION = "0.8.1"
 HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("NEXHUB_HOME") or Path.home() / ".nexhub")
 APPS = json.loads((HERE / "apps.json").read_text(encoding="utf-8"))
@@ -100,7 +100,7 @@ def install_bundled(app_id, quiet=False):
         text = download(url).decode("utf-8")
     (folder / install["file"]).write_text(text, encoding="utf-8")
     (folder / "installed-with.txt").write_text(VERSION, encoding="utf-8")
-    if install.get("pip"):
+    if install.get("pip") and not quiet:  # an update only replaces the tool itself, without asking for more
         try:
             run([sys.executable, "-m", "pip", "install", "--quiet", "--user", install["pip"]])
         except HubError as error:
@@ -210,6 +210,9 @@ def call(app_id, path, data=None, timeout=60):
             return json.loads(response.read().decode("utf-8") or "null")
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", "replace")[:500]
+        if app_id == "voicebox" and "voice profile" in detail.lower():
+            raise HubError("Voicebox has no voice to speak with yet. In Voicebox, create a voice profile, then choose it "
+                           "as the default in Settings > MCP. Or name one: nexhub speak \"Hello\" --voice NAME")
         raise HubError("%s answered with an error (%d): %s" % (name, error.code, detail))
     except (OSError, ValueError) as error:
         if app_id == "local-ai":
@@ -250,7 +253,9 @@ def plan(app_id):
         "npm": "Run: npm install -g %s" % install.get("package"),
         "compose": "Download the official Docker setup to %s and start it. It stays reachable from this "
                    "computer only" % (HOME / "apps" / app_id),
-        "bundled": "Copy %s from NexHub into %s. Nothing else is downloaded" % (install.get("command"), BIN),
+        "bundled": "Copy %s from NexHub into %s. %s" % (
+            install.get("command"), BIN,
+            "Also download the free Python package %s with pip" % install["pip"] if install.get("pip") else "Nothing else is downloaded"),
         "ollama": "Run: ollama pull %s. If Ollama is missing, open its official download page first" % install.get("model"),
         "page": "Open the official download page. You choose and run the file yourself",
         "web": "Open the app in your browser. Nothing is installed",
@@ -345,6 +350,15 @@ def install_now(app_id):
         webbrowser.open(install["url"])
 
 
+def finished(app_id):
+    """What to say after an install. A page we only opened is not an installed app."""
+    app = APPS[app_id]
+    text = "Done: " + app["name"]
+    if app["install"]["kind"] in ("page", "guide"):
+        text = "The download page is open. %s is not installed yet: get it from that page, install it, then open it." % app["name"]
+    return text + ("\nNext: " + app["next"] if app.get("next") else "")
+
+
 def install_command(app_id, yes=False):
     print(plan(app_id), flush=True)
     if not yes and not ask("Go ahead with %s?" % APPS[app_id]["name"]):
@@ -354,7 +368,7 @@ def install_command(app_id, yes=False):
     if APPS[app_id]["ai"] == "full" and app_id not in load_config()["ai_allowed"] and not yes:
         if ask("May your AI use %s through NexHub?" % APPS[app_id]["name"]):
             set_ai(app_id, True)
-    print("Done: " + APPS[app_id]["name"])
+    print(finished(app_id))
 
 
 def open_command(app_id):
@@ -787,12 +801,18 @@ def chat_command(question=None):
 SOFT = ("is busy right now", "asked us to wait")  # someone else's limit, not a fault of ours
 
 
+class NeedsSetup(HubError):
+    """The tool works, but the person still has a step to do."""
+
+
 def one_check(name, action):
-    """Run one check. Returns (name, ok, detail) and never raises. ok can be "WAIT"."""
+    """Run one check. Returns (name, ok, detail) and never raises. ok can be "WAIT" or "TODO"."""
     started = time.time()
     try:
         detail = action()
         ok = True
+    except NeedsSetup as error:
+        detail, ok = str(error), "TODO"
     except HubError as error:
         detail = str(error)
         ok = "WAIT" if any(part in detail for part in SOFT) else False
@@ -804,7 +824,7 @@ def one_check(name, action):
 def show_checks(title, checks):
     print("\n" + title)
     for name, ok, detail in checks:
-        print("  %s %-24s %s" % ("WAIT" if ok == "WAIT" else "PASS" if ok else "FAIL", name, detail))
+        print("  %s %-24s %s" % (ok if ok in ("WAIT", "TODO") else "PASS" if ok else "FAIL", name, detail))
     return checks
 
 
@@ -812,6 +832,14 @@ def first_idea(word):
     """One call, and the first real idea out of it."""
     ideas = [line.strip(' ",') for line in seo_keywords(word).splitlines() if line.strip(' ",[]')]
     return "%d ideas, first: %s" % (len(ideas), ideas[0] if ideas else "none")
+
+
+def mate_check():
+    """NexMate is only ready with a local model and Slack tokens."""
+    text = " | ".join(line.strip() for line in bundled_run("nexmate", "status").splitlines() if line.strip())
+    if "not ready" in text or "no tokens yet" in text:
+        raise NeedsSetup("installed, not set up yet. " + text)
+    return text
 
 
 def doctor_command(full=False):
@@ -839,7 +867,7 @@ def doctor_command(full=False):
     else:
         ours.append(("NexSEO", False, "not installed. Run: nexhub install nexseo"))
     if (HOME / "apps" / "nexmate" / "nexmate.py").exists():
-        ours.append(one_check("NexMate", lambda: " | ".join(line.strip() for line in bundled_run("nexmate", "status").splitlines() if line.strip())))
+        ours.append(one_check("NexMate", mate_check))
     else:
         ours.append(("NexMate", False, "not installed. Run: nexhub install nexmate"))
     if (HOME / "apps" / "nexvoice" / "nexvoice.py").exists():
@@ -870,6 +898,9 @@ def doctor_command(full=False):
     print("\n%d of %d apps ready on this computer. %d checks passed, %d failed."
           % (len(ready), len([a for a in APPS if SYSTEM in APPS[a]["platforms"]]),
              len([c for c in checks if c[1] is True]), len(failed)))
+    todo = [name for name, ok, _ in checks if ok == "TODO"]
+    if todo:
+        print("Needs setup from you: " + ", ".join(todo))
     if waiting:
         print("Busy, try again later: " + ", ".join(waiting))
     if failed:

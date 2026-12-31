@@ -177,7 +177,15 @@ It uses [Ollama](https://ollama.com/download) to run Qwen 3.5 4B, a 3 to 4 GB do
 ## Disclaimer
 
 > [!WARNING]
-> This is version 0.2. NexCrawl is tested from install to use on Windows, macOS and Linux. OpenCode and OpenHands are tested to install and start on Linux. Voicebox, Open Notebook and the local AI are tested against a stand-in, not the real apps yet. NexSEO, NexMate, NexVoice and NexVideo have their own tests; NexSEO's page check and NexVideo are tested from end to end, and NexVoice's engines are not run in the tests; their live Google, Trends and Slack calls are not tested here. The other apps are not tested by NexHub.
+> This is version 0.8. What has been tested so far:
+>
+> - **From install to use, on Windows, macOS and Linux:** NexCrawl.
+> - **From install to use, on Windows:** NexVoice, NexVideo, NexSEO keyword ideas and page checks, and the local AI.
+> - **Installs and starts:** OpenCode on Windows and Linux, OpenHands on Linux. Voicebox installs and connects on Windows; speaking also needs a voice profile that you create in Voicebox.
+> - **Only against a stand-in, not the real app yet:** Open Notebook, and NexMate's Slack connection.
+> - **Can be unavailable:** Google Trends in NexSEO, because Google limits how often it can be asked.
+>
+> The other apps are not tested by NexHub.
 >
 > NexHub does not contain the apps. It gets each one from its own project, under that project's license. Names belong to their owners, and NexHub is not affiliated with them. Who made what is recorded in [NOTICE.md](NOTICE.md).
 
@@ -186,5 +194,5 @@ It uses [Ollama](https://ollama.com/download) to run Qwen 3.5 4B, a 3 to 4 GB do
 NexHub is released under the [MIT License](LICENSE). Made by [md46-rgb](https://github.com/md46-rgb).
 
 <p align="center">
-  <a href="https://github.com/md46-rgb"><img src="assets/footer.svg" alt="Made in Bangladesh by MD Mahfuj" width="100%"></a>
+  <a href="https://github.com/md46-rgb"><img src="assets/footer.svg" alt="Made by MD Mahfuj" width="100%"></a>
 </p>
